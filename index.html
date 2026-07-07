@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compost Buddy Phone Preview</title>
+  <style>
+    :root {
+      --studio: #111815;
+      --studio-soft: #1d2a24;
+      --phone: #0d1210;
+      --screen: #f5f2e9;
+      --ink: #17201b;
+      --muted: #6d746c;
+      --line: #ddd8ca;
+      --card: #fffdf7;
+      --green: #277345;
+      --green-dark: #16472d;
+      --mint: #dff0d7;
+      --lime: #bfe27a;
+      --clay: #c7683c;
+      --amber: #f2c45e;
+      --red: #b94b42;
+      --blue: #4d8291;
+      --shadow: 0 26px 70px rgba(0, 0, 0, .36);
+    }
+
+    body[data-region="toronto"] {
+      --green: #277345;
+      --green-dark: #16472d;
+      --mint: #dff0d7;
+      --lime: #bfe27a;
+      --accent-soft: #eef8e9;
+    }
+
+    body[data-region="peel"] {
+      --green: #c46a24;
+      --green-dark: #71380d;
+      --mint: #ffe5c4;
+      --lime: #ffd07b;
+      --accent-soft: #fff4e8;
+    }
+
+    body[data-region="halton"] {
+      --green: #ba3f3b;
+      --green-dark: #681f21;
+      --mint: #ffe0de;
+      --lime: #ffaaa5;
+      --accent-soft: #fff0ef;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f8fbf5;
+      background:
+        radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--green) 26%, transparent), transparent 28%),
+        radial-gradient(circle at 84% 20%, color-mix(in srgb, var(--blue) 28%, transparent), transparent 30%),
+        linear-gradient(135deg, var(--studio), #0b0f0d 62%, #19231f);
+      transition: background .25s ease;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .workspace {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      justify-items: center;
+      padding: 34px clamp(14px, 5vw, 72px);
+    }
+
+    .preview-zone {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .phone {
+      width: min(390px, 88vw);
+      aspect-ratio: 390 / 812;
+      border-radius: 48px;
+      background: var(--phone);
+      padding: 12px;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .12);
+      position: relative;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      width: 118px;
+      height: 28px;
+      border-radius: 0 0 18px 18px;
+      background: var(--phone);
+      left: 50%;
+      top: 12px;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+
+    .screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 38px;
+      background: var(--screen);
+      color: var(--ink);
+      position: relative;
+    }
+
+    .mobile-app {
+      height: 100%;
+      overflow: auto;
+      scrollbar-width: none;
+      padding-bottom: 28px;
+      background:
+        linear-gradient(180deg, #f4f0e4 0 170px, #f8f5ed 170px 100%);
+    }
+
+    .mobile-app::-webkit-scrollbar {
+      display: none;
+    }
+
+    .status-bar {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 24px 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #243128;
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .signal {
+      width: 18px;
+      height: 11px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      align-items: end;
+    }
+
+    .signal span {
+      display: block;
+      width: 3px;
+      background: #243128;
+      border-radius: 2px;
+    }
+
+    .signal span:nth-child(1) { height: 4px; }
+    .signal span:nth-child(2) { height: 6px; }
+    .signal span:nth-child(3) { height: 8px; }
+    .signal span:nth-child(4) { height: 10px; }
+
+    .battery {
+      width: 22px;
+      height: 11px;
+      border: 1.7px solid #243128;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .battery::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 5px;
+      border-radius: 1px;
+      background: #243128;
+      left: 2px;
+      top: 2px;
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      width: 2px;
+      height: 5px;
+      right: -4px;
+      top: 2px;
+      border-radius: 1px;
+      background: #243128;
+    }
+
+    .app-header {
+      padding: 16px 22px 10px;
+    }
+
+    .app-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--green);
+      position: relative;
+      box-shadow: inset 0 -9px 0 rgba(0, 0, 0, .1);
+    }
+
+    .logo::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 14px;
+      border-radius: 18px 18px 5px 18px;
+      background: #e1f2c8;
+      transform: rotate(-24deg);
+      left: 10px;
+      top: 10px;
+    }
+
+    .brand h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .city-pill {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 247, .68);
+      border-radius: 999px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--green-dark);
+    }
+
+    .region-picker {
+      margin: 12px auto 0;
+      width: min(320px, calc(100% - 8px));
+      position: relative;
+    }
+
+    .region-picker::after {
+      content: "";
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--green-dark);
+      border-bottom: 2px solid var(--green-dark);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .region-select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid rgba(22, 71, 45, .18);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff, #f8fbf2);
+      color: var(--green-dark);
+      box-shadow: 0 8px 20px rgba(23, 32, 27, .07);
+      font-size: 13px;
+      font-weight: 850;
+      text-align: center;
+      text-align-last: center;
+      padding: 0 40px 0 18px;
+      cursor: pointer;
+    }
+
+    .region-strip {
+      width: min(320px, calc(100% - 8px));
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--green) 22%, transparent);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 850;
+      box-shadow: 0 8px 18px rgba(23, 32, 27, .05);
+    }
+
+    .region-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 14%, transparent);
+      justify-self: center;
+    }
+
+    .region-code {
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #fff;
+      border: 1px solid color-mix(in srgb, var(--green) 18%, transparent);
+    }
+
+    .hero-card {
+      margin: 14px 22px 16px;
+      border-radius: 26px;
+      padding: 18px;
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--green) 94%, #ffffff 6%), var(--green-dark)),
+        var(--green);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      min-height: 156px;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--lime) 34%, transparent);
+      right: -36px;
+      top: -34px;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 78px;
+      border-radius: 70px 70px 18px 70px;
+      background: color-mix(in srgb, #ffffff 18%, transparent);
+      transform: rotate(-22deg);
+      right: 14px;
+      bottom: 14px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content h3 {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1;
+      letter-spacing: 0;
+      max-width: 235px;
+    }
+
+    .hero-content p {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, .82);
+      line-height: 1.35;
+      font-size: 13px;
+      max-width: 240px;
+    }
+
+    .impact-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 22px 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 18px;
+      padding: 13px;
+      min-height: 82px;
+      box-shadow: 0 10px 24px rgba(23, 32, 27, .06);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .section {
+      padding: 0 22px 18px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .checker-card,
+    .drop-card,
+    .plan-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(23, 32, 27, .06);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 9px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 15px;
+      min-height: 44px;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(39, 115, 69, .14);
+    }
+
+    .icon-button,
+    .primary {
+      border: 0;
+      background: var(--green);
+      color: #fff;
+      border-radius: 15px;
+      min-height: 44px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .icon-button {
+      width: 44px;
+      font-size: 18px;
+    }
+
+    .quick-items {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 2px;
+      scrollbar-width: none;
+    }
+
+    .quick-items::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      min-height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 12px;
+      border-radius: 18px;
+      padding: 13px;
+      background: #edf7e8;
+      border: 1px solid #cde6c4;
+      min-height: 102px;
+    }
+
+    .result.bad {
+      background: #fff0ed;
+      border-color: #ecc3b8;
+    }
+
+    .result.warn {
+      background: #fff7df;
+      border-color: #ead48f;
+    }
+
+    .result h4 {
+      margin: 0 0 7px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .result p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .drop-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .drop-card {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 11px;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--green-dark);
+      background: var(--mint);
+    }
+
+    .drop-icon.market {
+      background: #f7e8c2;
+      color: #7a5017;
+    }
+
+    .drop-icon.route {
+      background: #d9ecf0;
+      color: #22505c;
+    }
+
+    .drop-card strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .drop-card span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .plan-card {
+      display: grid;
+      gap: 10px;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .primary {
+      width: 100%;
+    }
+
+    .routine {
+      background: #f2f7ee;
+      border: 1px solid #d5e7cc;
+      border-radius: 18px;
+      padding: 13px;
+    }
+
+    .routine h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .routine p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .tabbar {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 10px 18px 16px;
+      background: linear-gradient(180deg, rgba(248, 245, 237, .5), #f8f5ed 32%);
+      border-top: 1px solid rgba(221, 216, 202, .72);
+    }
+
+    .tabbar button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      min-height: 44px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tabbar button.active {
+      color: var(--green-dark);
+      background: var(--mint);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .tab-view {
+      padding: 0 22px 88px;
+    }
+
+    .view-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 24px;
+      padding: 15px;
+      box-shadow: 0 10px 24px rgba(23, 32, 27, .06);
+    }
+
+    .view-card + .view-card {
+      margin-top: 12px;
+    }
+
+    .map-panel {
+      height: 210px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #eaf0e9;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 13px;
+    }
+
+    .map-panel iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .postal-card {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--green) 18%, var(--line));
+      background: var(--accent-soft);
+    }
+
+    .postal-row {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 8px;
+    }
+
+    .postal-row input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid color-mix(in srgb, var(--green) 25%, var(--line));
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .9);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      padding: 10px 11px;
+      outline: none;
+      text-transform: uppercase;
+    }
+
+    .postal-row input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 15%, transparent);
+    }
+
+    .postal-row button {
+      border: 0;
+      border-radius: 15px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .estimate-note {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      margin-top: 8px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--green-dark);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .distance-pill {
+      display: inline-flex;
+      width: fit-content;
+      margin-bottom: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .rule-list,
+    .impact-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rule-item,
+    .impact-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 11px;
+      align-items: start;
+    }
+
+    .rule-badge,
+    .impact-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      background: var(--mint);
+      color: var(--green-dark);
+    }
+
+    .rule-badge.warn {
+      background: #f7e8c2;
+      color: #7a5017;
+    }
+
+    .rule-badge.no {
+      background: #fde4df;
+      color: var(--red);
+    }
+
+    .rule-item strong,
+    .impact-item strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .rule-item span,
+    .impact-item span,
+    .view-card p {
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .view-card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 880px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        justify-items: center;
+      }
+
+      .build-panel {
+        max-width: 620px;
+        text-align: center;
+      }
+
+      .progress {
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .workspace {
+        padding: 18px 10px;
+      }
+
+      .phone {
+        width: min(372px, 96vw);
+        padding: 9px;
+        border-radius: 42px;
+      }
+
+      .screen {
+        border-radius: 34px;
+      }
+
+      .build-panel h1 {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+<body data-region="toronto">
+  <div class="workspace">
+    <section class="preview-zone" aria-label="Phone simulator">
+      <div class="phone">
+        <div class="screen">
+          <div class="mobile-app">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons" aria-hidden="true">
+                <div class="signal"><span></span><span></span><span></span><span></span></div>
+                <div class="battery"></div>
+              </div>
+            </div>
+
+            <header class="app-header">
+              <div class="app-title-row">
+                <div class="brand">
+                  <div class="logo" aria-hidden="true"></div>
+                  <div>
+                    <h2>Compost Buddy</h2>
+                    <span>GTA organics guide</span>
+                  </div>
+                </div>
+                <div class="city-pill">ON</div>
+              </div>
+              <div class="region-picker">
+                <select id="regionSelect" class="region-select" aria-label="GTA region">
+                  <option value="toronto" selected>Toronto</option>
+                  <option value="peel">Peel: Mississauga, Brampton, Caledon</option>
+                  <option value="halton">Milton / Halton Region</option>
+                </select>
+              </div>
+              <div class="region-strip" aria-live="polite">
+                <span class="region-dot" aria-hidden="true"></span>
+                <span id="regionStripLabel">Toronto rules active</span>
+                <span class="region-code" id="regionCode">TO</span>
+              </div>
+            </header>
+
+            <section class="hero-card" data-home-view>
+              <div class="hero-content">
+                <h3>Keep scraps out of landfill.</h3>
+                <p>Check items in seconds, build a drop-off routine, and track avoided emissions.</p>
+              </div>
+            </section>
+
+            <section class="impact-row" aria-label="Impact metrics" data-home-view>
+              <div class="metric">
+                <strong id="scrapsMetric">14 lb</strong>
+                <span>food scraps diverted this week</span>
+              </div>
+              <div class="metric">
+                <strong id="co2Metric">8.4 lb</strong>
+                <span>estimated CO2e avoided</span>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="checkerTitle" data-home-view>
+              <div class="section-title">
+                <h3 id="checkerTitle">Can I compost this?</h3>
+                <span>Item guide</span>
+              </div>
+              <div class="checker-card">
+                <div class="search-row">
+                  <input id="itemInput" type="search" placeholder="banana peel, pizza box, diaper, compostable cup" aria-label="Compost item">
+                  <button class="icon-button" id="checkButton" type="button" aria-label="Check item">Go</button>
+                </div>
+                <div class="quick-items" aria-label="Quick compost items">
+                  <button class="tag" type="button">Coffee grounds</button>
+                  <button class="tag" type="button">Diapers</button>
+                  <button class="tag" type="button">Pizza box</button>
+                  <button class="tag" type="button">Compostable cup</button>
+                </div>
+                <div id="result" class="result">
+                  <h4>Search an item.</h4>
+                  <p>Compost rules vary by city. This checker gives practical guidance and flags items that need local confirmation.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="dropoffTitle" data-home-view>
+              <div class="section-title">
+                <h3 id="dropoffTitle">Nearby options</h3>
+                <span id="placesRegionLabel">Toronto</span>
+              </div>
+              <div class="drop-list">
+                <div class="drop-card">
+                  <div class="drop-icon">G</div>
+                  <div>
+                    <strong id="homePlaceOne">Commissioners Drop-Off Depot</strong>
+                    <span id="homePlaceOneDetail">400 Commissioners St - seasonal free compost pickup</span>
+                  </div>
+                </div>
+                <div class="drop-card">
+                  <div class="drop-icon market">M</div>
+                  <div>
+                    <strong id="homePlaceTwo">Disco Drop-Off Depot</strong>
+                    <span id="homePlaceTwoDetail">120 Disco Rd - Etobicoke seasonal compost pickup</span>
+                  </div>
+                </div>
+                <div class="drop-card">
+                  <div class="drop-icon route">R</div>
+                  <div>
+                    <strong id="homePlaceThree">Ingram Drop-Off Depot</strong>
+                    <span id="homePlaceThreeDetail">50 Ingram Dr - North York seasonal compost pickup</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="streakTitle" data-home-view>
+              <div class="section-title">
+                <h3 id="streakTitle">Impact streak</h3>
+                <span>7 days</span>
+              </div>
+              <div class="plan-card" id="streakCard">
+                <div class="routine">
+                  <h4>7-day green streak</h4>
+                  <p>Your household has diverted an estimated 20 lb of organics this week, avoiding about 12 lb CO2e.</p>
+                </div>
+                <div class="impact-list">
+                  <div class="impact-item">
+                    <div class="impact-badge">7</div>
+                    <div><strong>days active</strong><span>Keep sorting organics every collection week to build your streak.</span></div>
+                  </div>
+                  <div class="impact-item">
+                    <div class="impact-badge">20</div>
+                    <div><strong>lb diverted</strong><span>About one small kitchen pail of scraps kept out of landfill.</span></div>
+                  </div>
+                  <div class="impact-item">
+                    <div class="impact-badge">2</div>
+                    <div><strong>turtle-safe actions</strong><span>A friendly badge for keeping plastic and food waste out of the wrong stream.</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-view" id="mapView" data-tab-view="Map" hidden>
+              <div class="section-title">
+                <h3>Compost map</h3>
+                <span id="mapRegionLabel">Toronto</span>
+              </div>
+              <div class="view-card">
+                <div class="map-panel" aria-label="Map of compost locations">
+                  <iframe id="realMap" title="Map of selected compost resource" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <p id="mapSummary">Toronto offers seasonal free compost pickup at Commissioners, Disco, Ingram, and Victoria Park Drop-Off Depots. Bring your own container and shovel.</p>
+                <div class="postal-card">
+                  <div class="postal-row">
+                    <input id="postalInput" type="text" inputmode="text" maxlength="7" placeholder="Enter postal code, e.g. M5V" aria-label="Postal code">
+                    <button id="postalButton" type="button">Estimate</button>
+                  </div>
+                  <p class="estimate-note" id="estimateNote">Enter a postal code prefix to estimate nearby resources. No exact address is stored.</p>
+                </div>
+              </div>
+              <div class="drop-list" id="mapResults">
+              </div>
+            </section>
+
+            <section class="tab-view" id="rulesView" data-tab-view="Rules" hidden>
+              <div class="section-title">
+                <h3>Compost rules</h3>
+                <span id="rulesRegionLabel">Toronto</span>
+              </div>
+              <div class="view-card rule-list">
+                <div class="rule-item">
+                  <div class="rule-badge">Yes</div>
+                  <div><strong id="ruleYesTitle">All food waste</strong><span id="ruleYesText">Toronto accepts vegetables, fruit, meat, fish, bones, dairy, eggs, grains, coffee grounds, filters, tea bags, and food-soiled pizza boxes.</span></div>
+                </div>
+                <div class="rule-item">
+                  <div class="rule-badge warn">Ask</div>
+                  <div><strong id="ruleAskTitle">Packaging check</strong><span id="ruleAskText">Remove packaging first. Food-soiled paper is often okay, but waxed, plastic-coated, and compostable-plastic packaging is not accepted in Toronto.</span></div>
+                </div>
+                <div class="rule-item">
+                  <div class="rule-badge no">No</div>
+                  <div><strong id="ruleNoTitle">Keep out</strong><span id="ruleNoText">Compostable cups, cutlery, coffee pods, rigid/crinkly plastic, hot drink cups, waxed paper, foil, and produce stickers stay out.</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-view" id="impactView" data-tab-view="Impact" hidden>
+              <div class="section-title">
+                <h3>Your impact</h3>
+                <span>This week</span>
+              </div>
+              <div class="view-card impact-list">
+                <div class="impact-item">
+                  <div class="impact-badge" id="impactScrapsBadge">20</div>
+                  <div><strong>lb food scraps diverted</strong><span>Enough organic waste to fill about one small kitchen pail.</span></div>
+                </div>
+                <div class="impact-item">
+                  <div class="impact-badge" id="impactCo2Badge">12</div>
+                  <div><strong>lb CO2e avoided</strong><span>Estimated from keeping organics out of landfill methane conditions.</span></div>
+                </div>
+                <div class="impact-item">
+                  <div class="impact-badge">3</div>
+                  <div><strong>active compost habits</strong><span>Item checking, weekly drop-off planning, and contamination prevention.</span></div>
+                </div>
+              </div>
+            </section>
+
+            <nav class="tabbar" aria-label="App tabs">
+              <button class="active" type="button" data-tab="Home">Home</button>
+              <button type="button" data-tab="Map">Map</button>
+              <button type="button" data-tab="Rules">Rules</button>
+              <button type="button" data-tab="Impact">Impact</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const regionData = {
+      toronto: {
+        label: "Toronto",
+        code: "TO",
+        activeLabel: "Toronto rules active",
+        places: [
+          { name: "Commissioners Drop-Off Depot", detail: "400 Commissioners St - seasonal free compost pickup Saturdays, 7 AM to noon", lat: 43.6538, lng: -79.3319 },
+          { name: "Disco Drop-Off Depot", detail: "120 Disco Rd - Etobicoke seasonal compost pickup", lat: 43.7012, lng: -79.5948 },
+          { name: "Ingram Drop-Off Depot", detail: "50 Ingram Dr - North York seasonal compost pickup", lat: 43.7086, lng: -79.4623 }
+        ],
+        mapSummary: "Toronto offers seasonal free compost pickup at Commissioners, Disco, Ingram, and Victoria Park Drop-Off Depots. Bring your own container and shovel.",
+        rulesText: {
+          yesTitle: "All food waste",
+          yes: "Toronto accepts vegetables, fruit, meat, fish, bones, dairy, eggs, grains, coffee grounds, filters, tea bags, and food-soiled pizza boxes.",
+          askTitle: "Packaging check",
+          ask: "Remove packaging first. Food-soiled paper is often okay, but waxed, plastic-coated, and compostable-plastic packaging is not accepted in Toronto.",
+          noTitle: "Keep out",
+          no: "Compostable cups, cutlery, coffee pods, rigid/crinkly plastic, hot drink cups, waxed paper, foil, and produce stickers stay out."
+        },
+        itemRules: [
+          { keys: ["diaper", "sanitary", "tampon", "pad"], type: "good", title: "Yes in Toronto.", text: "Toronto lists diapers and sanitary products as accepted Green Bin items." },
+          { keys: ["pet", "dog", "cat", "litter", "dropping", "waste"], type: "good", title: "Yes in Toronto.", text: "Toronto accepts pet waste, including animal droppings, clay or wood pellet cat litter, and cage bedding." },
+          { keys: ["compostable", "biodegradable", "cup", "cutlery", "coffee pod"], type: "bad", title: "No in Toronto.", text: "Toronto does not accept compostable or biodegradable packaging, cups, pods, or cutlery in the Green Bin." },
+          { keys: ["plastic bag", "grocery bag", "milk bag", "produce bag"], type: "warn", title: "Only as a liner.", text: "Toronto allows a regular plastic bag as a Green Bin liner, but plastic packaging should not be mixed into organics." }
+        ]
+      },
+      peel: {
+        label: "Peel",
+        code: "PEEL",
+        activeLabel: "Peel rules active",
+        places: [
+          { name: "Heart Lake CRC", detail: "420 Railside Dr, Brampton - community recycling centre", lat: 43.732, lng: -79.773 },
+          { name: "Fewster CRC", detail: "1126 Fewster Dr, Mississauga - community recycling centre", lat: 43.642, lng: -79.647 },
+          { name: "Bolton CRC", detail: "109 Industrial Rd, Bolton - community recycling centre", lat: 43.869, lng: -79.729 }
+        ],
+        mapSummary: "Peel organics are collected weekly. Kitchen containers are available at Access Peel and select CRCs including Heart Lake, Fewster, and Bolton.",
+        rulesText: {
+          yesTitle: "Food scraps",
+          yes: "Peel accepts food scraps, fruit and vegetable peels, bones, meat, fish, coffee grounds and filters, paper napkins, paper towels, loose shredded paper, greasy pizza boxes, and house plants with soil removed.",
+          askTitle: "Liners",
+          ask: "Peel says to use certified compostable bags, paper bags, newspaper, shredded paper, or paper towel as liners.",
+          noTitle: "Keep out",
+          no: "Diapers and plastic grocery or retail bags are not acceptable Green Bin items in Peel."
+        },
+        itemRules: [
+          { keys: ["diaper", "sanitary", "tampon", "pad"], type: "bad", title: "No in Peel.", text: "Peel lists diapers as not acceptable in the Green Bin." },
+          { keys: ["plastic bag", "grocery bag", "retail bag"], type: "bad", title: "No in Peel.", text: "Peel says plastic grocery or retail bags are not acceptable Green Bin items." },
+          { keys: ["meat", "fish", "bone"], type: "good", title: "Yes in Peel.", text: "Peel accepts bones, meat, and fish in the Green Bin." },
+          { keys: ["pizza", "box"], type: "good", title: "Yes in Peel.", text: "Peel lists greasy pizza boxes as acceptable organic items." }
+        ]
+      },
+      halton: {
+        label: "Milton / Halton",
+        code: "MIL",
+        activeLabel: "Milton uses Halton Green Cart rules",
+        places: [
+          { name: "Halton Waste Management Site", detail: "5400 Regional Road 25, Milton - green cart exchange and backyard composters", lat: 43.508, lng: -79.906 },
+          { name: "Robert C. Austin Operations Centre", detail: "11620 Trafalgar Rd, Georgetown - Green Cart and Kitchen Catcher pickup/exchange", lat: 43.653, lng: -79.937 },
+          { name: "Norjohn Transfer Systems", detail: "5030 Mainway, Burlington - alternative waste transfer station", lat: 43.381, lng: -79.765 }
+        ],
+        mapSummary: "Milton follows Halton Region Green Cart rules. Green cart organics are collected weekly; backyard composters can be purchased at the Halton Waste Management Site.",
+        rulesText: {
+          yesTitle: "All food waste",
+          yes: "Halton accepts fruits, vegetables, candy, shells, meat and bones, baked goods, fats, oils, sauces, houseplants, shredded paper, paper towels, tissues, paper bags, and coffee filters.",
+          askTitle: "Liners",
+          ask: "Halton asks residents to keep compost plastic-free using BPI-certified bags, paper towels, newspaper/flyers, cardboard, or paper bags.",
+          noTitle: "Keep out",
+          no: "Plastic food containers, plastic bags, glass, metal, Styrofoam, stickers, elastics, pet waste, diapers, PLA/BPI plastic resin packaging, plates, cups, cutlery, and coffee pods are not accepted."
+        },
+        itemRules: [
+          { keys: ["diaper", "sanitary", "tampon", "pad"], type: "bad", title: "No in Milton/Halton.", text: "Halton lists diapers as unacceptable in the Green Cart. Diapers use the diaper tag garbage program." },
+          { keys: ["pet", "dog", "cat", "litter", "dropping", "waste"], type: "bad", title: "No in Milton/Halton.", text: "Halton lists pet waste as unacceptable in the Green Cart." },
+          { keys: ["compostable", "biodegradable", "pla", "bpi", "cup", "cutlery", "plate", "coffee pod"], type: "bad", title: "No in Milton/Halton.", text: "Halton does not accept PLA/BPI plastic resin food packaging, plates, cups, cutlery, or coffee pods in the Green Cart." },
+          { keys: ["plastic bag", "grocery bag", "retail bag"], type: "bad", title: "No in Milton/Halton.", text: "Halton asks residents not to use plastic shopping bags to line the kitchen catcher or Green Cart." },
+          { keys: ["meat", "bone", "fat", "oil", "sauce"], type: "good", title: "Yes in Milton/Halton.", text: "Halton accepts all food waste, including meat and bones, fats, oils, and sauces." }
+        ]
+      }
+    };
+
+    const baseRules = [
+      { keys: ["banana", "apple", "peel", "fruit", "vegetable", "veg"], type: "good", title: "Yes, compost it.", text: "Fruit and vegetable scraps are accepted in GTA Green Bin programs. Remove produce stickers first." },
+      { keys: ["coffee", "grounds", "filter", "tea"], type: "good", title: "Yes, compost it.", text: "Coffee grounds and filters are accepted in Toronto and Peel organics programs." },
+      { keys: ["egg", "eggshell", "shell"], type: "good", title: "Yes, compost it.", text: "Eggs and shells are accepted in Toronto; Peel accepts food scraps and similar organics." },
+      { keys: ["pizza", "box", "cardboard", "paper"], type: "warn", title: "Usually, with limits.", text: "Food-soiled pizza boxes are accepted in Toronto and greasy pizza boxes are accepted in Peel. Avoid waxed or plastic-coated paper." },
+      { keys: ["meat", "fish", "bone", "dairy", "cheese", "milk"], type: "good", title: "Yes in GTA curbside organics.", text: "Toronto accepts meat, fish, bones and dairy; Peel accepts bones, meat, and fish. Backyard compost is different." },
+      { keys: ["wrapper", "sticker", "glass", "metal", "foil"], type: "bad", title: "No, keep it out.", text: "Packaging, produce stickers, glass, metal, and foil contaminate organics." }
+    ];
+
+    const postalCentres = {
+      M4C: { name: "East York", region: "toronto", lat: 43.694, lng: -79.311 },
+      M4W: { name: "Rosedale", region: "toronto", lat: 43.681, lng: -79.389 },
+      M5A: { name: "Downtown East", region: "toronto", lat: 43.655, lng: -79.362 },
+      M5V: { name: "Downtown West", region: "toronto", lat: 43.643, lng: -79.392 },
+      M6H: { name: "Dufferin Grove", region: "toronto", lat: 43.665, lng: -79.438 },
+      M6S: { name: "Bloor West", region: "toronto", lat: 43.651, lng: -79.484 },
+      L4T: { name: "Malton", region: "peel", lat: 43.716, lng: -79.638 },
+      L5B: { name: "Central Mississauga", region: "peel", lat: 43.589, lng: -79.644 },
+      L5M: { name: "Erin Mills", region: "peel", lat: 43.559, lng: -79.721 },
+      L6R: { name: "Brampton East", region: "peel", lat: 43.76, lng: -79.74 },
+      L6V: { name: "Brampton Central", region: "peel", lat: 43.694, lng: -79.761 },
+      L6X: { name: "Brampton West", region: "peel", lat: 43.7, lng: -79.8 },
+      L7A: { name: "Brampton North", region: "peel", lat: 43.74, lng: -79.82 },
+      L7C: { name: "Caledon", region: "peel", lat: 43.86, lng: -79.98 },
+      L6H: { name: "Oakville North", region: "halton", lat: 43.48, lng: -79.72 },
+      L7L: { name: "Burlington East", region: "halton", lat: 43.38, lng: -79.77 },
+      L7M: { name: "Burlington North", region: "halton", lat: 43.39, lng: -79.82 },
+      L7G: { name: "Georgetown", region: "halton", lat: 43.65, lng: -79.92 },
+      L9E: { name: "Milton South", region: "halton", lat: 43.47, lng: -79.85 },
+      L9T: { name: "Milton", region: "halton", lat: 43.518, lng: -79.877 }
+    };
+
+    const input = document.getElementById("itemInput");
+    const result = document.getElementById("result");
+    const checkButton = document.getElementById("checkButton");
+    const postalInput = document.getElementById("postalInput");
+    const postalButton = document.getElementById("postalButton");
+    const realMap = document.getElementById("realMap");
+    const mapResults = document.getElementById("mapResults");
+    const estimateNote = document.getElementById("estimateNote");
+    const regionSelect = document.getElementById("regionSelect");
+    const homeViews = document.querySelectorAll("[data-home-view]");
+    const tabViews = document.querySelectorAll("[data-tab-view]");
+    const tabButtons = document.querySelectorAll("[data-tab]");
+    const mobileApp = document.querySelector(".mobile-app");
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    }
+
+    function activeRegion() {
+      return regionData[regionSelect.value] || regionData.toronto;
+    }
+
+    function normalizePostal(value) {
+      return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function estimatePostal(value) {
+      const fsa = normalizePostal(value).slice(0, 3);
+      const centre = postalCentres[fsa];
+      return centre ? { ...centre, fsa } : null;
+    }
+
+    function distanceKm(origin, place) {
+      const toRad = number => number * Math.PI / 180;
+      const earthKm = 6371;
+      const dLat = toRad(place.lat - origin.lat);
+      const dLng = toRad(place.lng - origin.lng);
+      const lat1 = toRad(origin.lat);
+      const lat2 = toRad(place.lat);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+      return earthKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function embeddedMapUrl(place) {
+      const query = encodeURIComponent(`${place.name} ${place.detail}`);
+      return `https://www.google.com/maps?q=${query}&z=14&output=embed`;
+    }
+
+    function openMapUrl(place) {
+      const query = encodeURIComponent(`${place.name} ${place.detail}`);
+      return `https://www.google.com/maps/search/?api=1&query=${query}`;
+    }
+
+    function renderMapResources(origin = null, requested = false) {
+      const region = activeRegion();
+      const places = region.places
+        .map(place => ({ ...place, distance: origin ? distanceKm(origin, place) : null }))
+        .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+      const first = places[0];
+
+      if (realMap && first) {
+        realMap.src = embeddedMapUrl(first);
+      }
+
+      if (estimateNote) {
+        if (origin) {
+          estimateNote.textContent = `Estimated from ${origin.fsa} (${origin.name}). Showing ${region.label} resources from your postal-code prefix, not your exact address.`;
+        } else if (requested) {
+          estimateNote.textContent = "That postal-code prefix is not in the GTA sample yet. Showing selected-region resources.";
+        } else {
+          estimateNote.textContent = "Enter a postal code prefix to estimate nearby resources. No exact address is stored.";
+        }
+      }
+
+      if (!mapResults) return;
+      mapResults.innerHTML = places.slice(0, 3).map(place => {
+        const distance = place.distance === null ? "Real local resource" : `${place.distance.toFixed(1)} km estimate`;
+        return `
+          <div class="drop-card">
+            <span class="distance-pill">${distance}</span>
+            <strong>${place.name}</strong>
+            <span>${place.detail}</span>
+            <a class="map-link" href="${openMapUrl(place)}" target="_blank" rel="noreferrer">Open map</a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyPostalEstimate() {
+      const origin = estimatePostal(postalInput.value);
+      if (origin && origin.region && regionSelect.value !== origin.region) {
+        regionSelect.value = origin.region;
+        updateRegionContent();
+      }
+      renderMapResources(origin, true);
+    }
+
+    function updateRegionContent() {
+      const region = activeRegion();
+      document.body.dataset.region = regionSelect.value;
+      setText("regionStripLabel", region.activeLabel);
+      setText("regionCode", region.code);
+      setText("placesRegionLabel", region.label);
+      setText("mapRegionLabel", region.label);
+      setText("rulesRegionLabel", region.label);
+      setText("homePlaceOne", region.places[0].name);
+      setText("homePlaceOneDetail", region.places[0].detail);
+      setText("homePlaceTwo", region.places[1].name);
+      setText("homePlaceTwoDetail", region.places[1].detail);
+      setText("homePlaceThree", region.places[2].name);
+      setText("homePlaceThreeDetail", region.places[2].detail);
+      setText("mapSummary", region.mapSummary);
+      renderMapResources(estimatePostal(postalInput.value));
+      setText("ruleYesTitle", region.rulesText.yesTitle);
+      setText("ruleYesText", region.rulesText.yes);
+      setText("ruleAskTitle", region.rulesText.askTitle);
+      setText("ruleAskText", region.rulesText.ask);
+      setText("ruleNoTitle", region.rulesText.noTitle);
+      setText("ruleNoText", region.rulesText.no);
+      if (input.value.trim()) checkItem(input.value);
+    }
+
+    function setTab(tabName) {
+      tabButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tabName);
+      });
+
+      const showHome = tabName === "Home";
+      homeViews.forEach(section => {
+        section.hidden = !showHome;
+      });
+
+      tabViews.forEach(section => {
+        section.hidden = section.dataset.tabView !== tabName;
+      });
+
+      mobileApp.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function checkItem(value) {
+      const query = value.trim().toLowerCase();
+      if (!query) return;
+      const region = activeRegion();
+      const match = [...region.itemRules, ...baseRules].find(rule => rule.keys.some(key => query.includes(key)));
+      const fallback = {
+        type: "warn",
+        title: "Maybe. Confirm locally.",
+        text: `${region.label} rules can be item-specific. Check the municipal waste sorter before putting this in the Green Bin.`
+      };
+      const item = match || fallback;
+      result.className = "result" + (item.type === "bad" ? " bad" : item.type === "warn" ? " warn" : "");
+      result.innerHTML = `<h4>${item.title}</h4><p>${item.text}</p>`;
+    }
+
+    checkButton.addEventListener("click", () => checkItem(input.value));
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") checkItem(input.value);
+    });
+
+    postalButton.addEventListener("click", () => {
+      applyPostalEstimate();
+    });
+
+    postalInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        applyPostalEstimate();
+      }
+    });
+
+    document.querySelectorAll(".tag").forEach(button => {
+      button.addEventListener("click", () => {
+        input.value = button.textContent;
+        checkItem(input.value);
+      });
+    });
+
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => setTab(button.dataset.tab));
+    });
+
+    regionSelect.addEventListener("change", updateRegionContent);
+    updateRegionContent();
+  </script>
+</body>
+</html>
